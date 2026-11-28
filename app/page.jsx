@@ -270,7 +270,15 @@ function MarketRow({
   );
 }
 
-function SectionContainer({ icon, title, count, rightLabel, children, empty }) {
+function SectionContainer({
+  icon,
+  title,
+  count,
+  rightLabel,
+  children,
+  empty,
+  emptyMessage = "No matching items found",
+}) {
   return (
     <div
       className="glass-panel"
@@ -363,7 +371,7 @@ function SectionContainer({ icon, title, count, rightLabel, children, empty }) {
               color: "#9ca3af",
             }}
           >
-            No matching items found
+            {emptyMessage}
           </div>
         ) : (
           children
@@ -721,6 +729,18 @@ export default function Home() {
   const rawGold = board?.gold ?? [];
   const rawSilver = board?.silver ?? null;
   const rawCrypto = board?.crypto ?? [];
+  const unavailableFeeds = Array.isArray(board?.unavailable)
+    ? board.unavailable
+    : [];
+  const unavailableLabels = unavailableFeeds.map(
+    (key) =>
+      ({
+        forex: "Forex",
+        gold: "Gold",
+        silver: "Silver",
+        crypto: "Crypto",
+      })[key] || key
+  );
 
   // Filter with search query
   const q = searchQuery.trim().toLowerCase();
@@ -1094,6 +1114,11 @@ export default function Home() {
               count={currencies.length}
               rightLabel="TRY"
               empty={!currencies.length}
+              emptyMessage={
+                !q && unavailableFeeds.includes("forex")
+                  ? "Forex rates are temporarily unavailable"
+                  : "No matching items found"
+              }
             >
               <div
                 style={{
@@ -1131,6 +1156,13 @@ export default function Home() {
               count={totalMetalsCount}
               rightLabel="TRY"
               empty={!goldItems.length && !silverItem}
+              emptyMessage={
+                !q &&
+                unavailableFeeds.includes("gold") &&
+                unavailableFeeds.includes("silver")
+                  ? "Metals rates are temporarily unavailable"
+                  : "No matching items found"
+              }
             >
               <div
                 style={{
@@ -1192,6 +1224,11 @@ export default function Home() {
               count={cryptoItems.length}
               rightLabel="USD"
               empty={!cryptoItems.length}
+              emptyMessage={
+                !q && unavailableFeeds.includes("crypto")
+                  ? "Crypto rates are temporarily unavailable"
+                  : "No matching items found"
+              }
             >
               <div
                 style={{
@@ -1237,6 +1274,24 @@ export default function Home() {
             </div>
           )}
         </div>
+
+        {/* Partial Feed Notice */}
+        {status !== "error" && unavailableLabels.length > 0 && (
+          <div
+            style={{
+              marginTop: 14,
+              padding: "10px 14px",
+              background: "rgba(245, 158, 11, 0.08)",
+              border: "1px solid rgba(245, 158, 11, 0.25)",
+              borderRadius: 12,
+              fontSize: 12,
+              color: "#fbbf24",
+            }}
+          >
+            ⚠️ Temporarily unavailable from data provider:{" "}
+            {unavailableLabels.join(", ")}. Other rates are still live.
+          </div>
+        )}
 
         {/* Connection Error Toast */}
         {status === "error" && (
